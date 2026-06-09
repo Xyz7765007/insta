@@ -1,21 +1,21 @@
 // Translate campaign criteria into the afanasenko/instagram-profile-scraper
 // input object. Uses Network Expansion mode: seed accounts -> similar profiles.
 //
-// Input field names follow the actor's documented examples. Field naming on
-// community actors can change, so verify against the live input schema page:
+// startUsernames must be an ARRAY of usernames (confirmed against the live
+// actor input schema). Verify other fields at:
 //   https://apify.com/afanasenko/instagram-profile-scraper/input-schema
 
 import { CampaignCriteria, clampProfiles } from "./types";
 
 export interface InstagramActorInput {
   operationMode: "networkExpansion";
-  startUsernames: string;        // comma-separated, per the actor's examples
+  startUsernames: string[];
   maxProfilesToAnalyze: number;
   searchDepth: number;
   minFollowers?: number;
   maxFollowers?: number;
   extractEmail: boolean;
-  analyzeQuality: boolean;       // required so engagementRate + Quality flag populate
+  analyzeQuality: boolean;
   lastPostDays?: number;
 }
 
@@ -26,7 +26,7 @@ export function buildInstagramInput(criteria: CampaignCriteria): InstagramActorI
 
   return {
     operationMode: "networkExpansion",
-    startUsernames: seeds.join(", "),
+    startUsernames: seeds,
     maxProfilesToAnalyze: clampProfiles(criteria.maxProfiles),
     searchDepth: 1,
     minFollowers: criteria.followerMin > 0 ? criteria.followerMin : undefined,
